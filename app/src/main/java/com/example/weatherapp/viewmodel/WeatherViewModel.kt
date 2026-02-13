@@ -1,6 +1,7 @@
 package com.example.weatherapp.viewmodel
 
 
+import android.widget.Switch
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatherapp.ApiCalls.WeatherApiCall
@@ -16,12 +17,24 @@ class WeatherViewModel(
     private val _weatherState = MutableStateFlow<Result<WeatherResponse>>(Result.Loading)
 
     val weatherState: StateFlow<Result<WeatherResponse>> = _weatherState
-
+    private val cityNotFound="404, City not found check input"
+    private val unAuthorized = "401, Unauthorized, invalid ApiKey most likely"
     fun search(city: String){
-        if (city.isEmpty())return;
-        viewModelScope.launch{
-            _weatherState.value=Result.Loading
-            _weatherState.value= weatherApiCall.getWeather(city)
+        if (city.isEmpty())return
+        viewModelScope.launch {
+            _weatherState.value = Result.Loading
+            _weatherState.value = weatherApiCall.getWeather(city)
+            if(weatherState.value.toString().contains("404") ){
+                _weatherState.value = Result.Error(Throwable(cityNotFound))
+            }else if(weatherState.value.toString().contains("401") ){
+                _weatherState.value = Result.Error(Throwable(unAuthorized))
+
+            }
         }
+
+    }
+    fun refreshCity(city: String){
+        search(city)
+
     }
 }

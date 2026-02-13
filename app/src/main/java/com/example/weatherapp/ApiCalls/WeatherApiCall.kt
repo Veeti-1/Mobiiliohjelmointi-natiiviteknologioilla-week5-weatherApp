@@ -17,8 +17,9 @@ class WeatherApiCall(
             val response = apiService.getWeather(city,apikey)
             Result.Success(response)
 
-        }catch (e: Exception){
+        }catch (e: Exception) {
             Result.Error(e)
         }
+
     }
 }

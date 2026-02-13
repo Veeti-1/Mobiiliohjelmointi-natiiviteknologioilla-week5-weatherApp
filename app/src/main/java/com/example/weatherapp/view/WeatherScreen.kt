@@ -1,5 +1,6 @@
 package com.example.weatherapp.view
 
+import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -33,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,11 +50,18 @@ import java.nio.file.WatchEvent
 fun WeatherScreen(viewModel: WeatherViewModel= viewModel()){
     var city by remember { mutableStateOf("Oulu") }
     val weatherState by viewModel.weatherState.collectAsState()
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
 
         TopAppBar(
             title = { Text("Weather") },
-
+            actions = {
+                IconButton(onClick = { viewModel.refreshCity(city) }) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "refresh"
+                    )
+                }
+            }
         )
         Row() {
             TextField(
@@ -82,8 +92,10 @@ fun WeatherScreen(viewModel: WeatherViewModel= viewModel()){
 
             is Result.Error->{
                 ShowError(
+
                     message = state.exception.message ?: "something went wrong",
-                    onRetry={viewModel.search(city)}
+                    onRetry={viewModel.search(city)},
+
                 )
             }
         }
@@ -112,7 +124,9 @@ fun WeatherDetails(weather: WeatherResponse){
 
         )
         Card(
-            modifier = Modifier.fillMaxWidth().padding(10.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp)
         ) {
             Text(
                 text = "tuntuu kuin: ${weather.main.feelsLike} C",
@@ -141,13 +155,15 @@ fun WeatherDetails(weather: WeatherResponse){
 
 @Composable
 fun ShowError(message:String, onRetry: ()->Unit){
-    Box(modifier = Modifier.fillMaxSize()){
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = message,
-                fontSize = 24.sp
-            )
-            Button(onClick = onRetry) {Text("yritä uudelleen") }
+
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top=10.dp)) {
+                Text(
+                    text = message,
+                    fontSize = 24.sp,
+
+                )
+                Button(onClick = onRetry) { Text("Try again") }
+
         }
-    }
+
 }
