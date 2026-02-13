@@ -9,7 +9,7 @@ interface WeatherApi {
     @GET("weather")
     suspend fun getWeather(
         @Query("q") city: String,
-        @Query("appid") apiKey: String,
+        @Query("appid") apikey: String,
         @Query("units") units : String="metric",
         @Query("lang") lang: String="fi"
 

@@ -5,11 +5,14 @@ import com.google.gson.annotations.SerializedName
 data class WeatherResponse(
     val weather:List<Weather>,
     val main : Main,
-    val wind: Double,
+    val wind: Wind,
     val name: String,
     val sys :Sys
 )
-
+data class Wind(
+    val speed:Double,
+    val degree: Double
+)
 data class Weather(
     val id : Int,
     val main: String,
@@ -19,9 +22,9 @@ data class Weather(
 
 data class Main(
     val temp: Double,
-    val feelsLike: Double,
-    val tempMin: Double,
-    val tempMax:Double,
+    @SerializedName("feels_like") val feelsLike: Double,
+    @SerializedName("temp_min") val tempMin: Double,
+    @SerializedName("temp_max")  val tempMax:Double,
     val pressure:Int,
     val humidity: Int
 )
